@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="sea" x2=".86" y2="1"><stop stop-color="#32c1ef"/><stop offset=".56" stop-color="#1677ec"/><stop offset="1" stop-color="#284bc7"/></linearGradient>
+    <radialGradient id="bead" cx=".36" cy=".23" r=".74"><stop stop-color="#fff"/><stop offset=".46" stop-color="#dcfffd"/><stop offset="1" stop-color="#89efe7"/></radialGradient>
+  </defs>
+  <rect x="1" y="1" width="46" height="46" rx="14" fill="url(#sea)"/>
+  <circle cx="25" cy="14.3" r="6.1" fill="url(#bead)"/>
+  <path d="M10.7 23.4q6.4-3.6 13.2.6t13.4-.2M10.7 31.2q6.5-3.6 13.2.6t13.4-.2" fill="none" stroke="white" stroke-width="3.7" stroke-linecap="round"/>
+</svg>
