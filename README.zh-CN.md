@@ -54,4 +54,4 @@ try {
 
 ## 题目来源
 
-题目《果冻冲击与造浪水槽》出自 Wendystar0628 的 AI-All-Round-Bench。本项目使用 Codex 从零实现。上图均截自 JellyTank 的浏览器运行画面。
+[《果冻冲击与造浪水槽》](https://github.com/Wendystar0628/AI-All-Round-Bench)出自 Wendystar0628 的题集。上图均截自 JellyTank 的浏览器运行画面。

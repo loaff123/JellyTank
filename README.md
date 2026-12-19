@@ -62,4 +62,4 @@ Use a positive integer frame rate. Export hides the controls, mutes sound and se
 
 ## Credits
 
-Built from scratch with Codex for the *Jelly Impact and Wave Tank* brief (《果冻冲击与造浪水槽》) in Wendystar0628’s AI-All-Round-Bench. All four screenshots come from JellyTank running in the browser.
+The [*Jelly Impact and Wave Tank* brief](https://github.com/Wendystar0628/AI-All-Round-Bench) (《果冻冲击与造浪水槽》) comes from Wendystar0628. All four screenshots come from JellyTank running in the browser.
