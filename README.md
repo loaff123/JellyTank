@@ -59,7 +59,3 @@ try {
 ```
 
 Use a positive integer frame rate. Export hides the controls, mutes sound and sets the time from the frame index. Heavy scenes can slow down live playback without changing the exported duration. See the [test notes in Chinese](验收记录.md) for measurements and model limitations.
-
-## Credits
-
-The [*Jelly Impact and Wave Tank* brief](https://github.com/Wendystar0628/AI-All-Round-Bench) (《果冻冲击与造浪水槽》) comes from Wendystar0628. All four screenshots come from JellyTank running in the browser.

@@ -51,7 +51,3 @@ try {
 ```
 
 支持正整数帧率。导出时隐藏界面、静音，帧号决定时间。预览在重负载时会放慢，导出片长保持不变。实测方法、模型近似和局限见同目录《验收记录.md》。运行只用 `index.html` 和 `src/`，本机启动器另用上述 CMD 和 `server.mjs`。
-
-## 题目来源
-
-[《果冻冲击与造浪水槽》](https://github.com/Wendystar0628/AI-All-Round-Bench)出自 Wendystar0628 的题集。上图均截自 JellyTank 的浏览器运行画面。
