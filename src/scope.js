@@ -4,6 +4,7 @@ import {HZ} from './jelly.js'
 import {H,L} from './fluid.js'
 import {molds} from './lattice.js'
 import {clamp} from './optics.js'
+import {tr,moldName,shotName} from './locale.js'
 import {icon} from './icons.js'
 const tint=['#126fe8','#e2622b','#068578']
 const d=(n,k=1)=>n.toFixed(k)
@@ -81,25 +82,28 @@ export function period(r){
   return null
 }
 
-const modes=[
+const modes=()=>tr([
+  [['Center dent','mm',1],['Centroid height','mm',2],['Volume','%',3]],
+  [['Profile','m',0],['Wave range','m',1],['Mean level','m',5],['Red height','m',2],['Yellow height','m',3],['Purple height','m',4]]
+],[
   [['中心下移','mm',1],['质心高度','mm',2],['体积比','%',3]],
   [['纵向水面','m',0],['水面高差','m',1],['平均水位','m',5],['红球高度','m',2],['黄球高度','m',3],['紫球高度','m',4]]
-]
+])
 function summary(r){
   const p=r.params
   if(r.tank){
-    const wave=r.motor?'推幅 '+Math.round(p.amplitude*100)+' cm　'+p.frequency.toFixed(2)+' Hz':'未开造浪'
-    return wave+'　'+(r.active?'密度 '+p.density.map(v=>d(v,2)).join(' / '):'未放球')
+    const wave=r.motor?tr('Amplitude ','推幅 ')+Math.round(p.amplitude*100)+' cm　'+p.frequency.toFixed(2)+' Hz':tr('Paddle off','未开造浪')
+    return wave+'　'+(r.active?tr('Densities ','密度 ')+p.density.map(v=>d(v,2)).join(' / '):tr('Balls held','未放球'))
   }
-  return molds[p.target].name+' · '+['正中','连击','偏心'][r.index]+'　'+p.modulus+' kPa　'+p.toughness+' J/m²　'+d(p.mass)+' kg　'+Math.round(p.height*100)+' cm'
+  return moldName(p.target)+' · '+shotName(r.index)+'　'+p.modulus+' kPa　'+p.toughness+' J/m²　'+d(p.mass)+' kg　'+Math.round(p.height*100)+' cm'
 }
 function row(r,i){
-  const trial='<i style="--key:'+tint[i]+'"></i> '+['最新','前一次','前两次'][i]
+  const trial='<i style="--key:'+tint[i]+'"></i> '+tr(['Latest','Previous','Two runs ago'],['最新','前一次','前两次'])[i]
   const t=period(r)
   const cells=r.tank?
     [d(r.h,3),r.rolled??0,r.last?d(r.last.surfaceMean,3):'—']:
     [d(r.top),t===null?'—':d(t),d(r.volume,2),r.breaks+' / '+r.parts]
-  const flags=[r.changed?'调过参数':'',r.extra?'追加操作':''].filter(Boolean)
+  const flags=[r.changed?tr('Settings changed','调过参数'):'',r.extra?tr('Extra action','追加操作'):''].filter(Boolean)
   const time=r.samples.at(-1)?.[0]??0
   return '<tr><th>'+trial+'</th><td class="trial-params">'+summary(r)+'<small>'+d(time,3)+' s'+(flags.length?' · '+flags.join(' · '):'')+'</small></td>'+
     cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
@@ -118,13 +122,13 @@ function chart(series,mode){
     if(!Number.isFinite(v))continue
     tMax=Math.max(tMax,t);min=Math.min(min,v);max=Math.max(max,v)
   }
-  if(max===-Infinity)return '<div class="empty-plot">'+(col>=2&&col<=4?'放球后可查看球心高度':'开始实验后，这里会显示实测曲线')+'</div>'
+  if(max===-Infinity)return '<div class="empty-plot">'+(series[0]?.tank&&col>=2&&col<=4?tr('Drop the balls to track their height.','放球后可查看球心高度'):tr('Start a run to see the measurements.','开始实验后，这里会显示实测曲线'))+'</div>'
   if(!profile)tMax=Math.max(.2,Math.ceil(tMax*5)/5)
   const range=Math.max(max-min,unit==='m'?.04:.1)
   const lo=min-.11*range,hi=max+.11*range
   const X=v=>x+width*v/tMax,Y=v=>y+height*(hi-v)/(hi-lo)
   const rounded=v=>Math.abs(v)<.00001?'0':d(v,range>=10?0:range>=1?1:range>=.1?2:3)
-  let out='<svg role="img" aria-label="'+name+'曲线" viewBox="0 0 '+w+' '+h+'">'
+  let out='<svg role="img" aria-label="'+name+tr(' graph','曲线')+'" viewBox="0 0 '+w+' '+h+'">'
   const line=(a,b,c,e)=>'<path class="line" d="M'+a+' '+b+'L'+c+' '+e+'"/>'
   const txt=(a,b,v,align)=>'<text x="'+a+'" y="'+b+'" text-anchor="'+align+'">'+v+'</text>'
   for(let i=0;i<=4;i++){
@@ -147,7 +151,7 @@ function chart(series,mode){
   }
   out+='<line id="cursor" x1="0" y1="'+y+'" x2="0" y2="'+(y+height)+'" stroke="#41637e" opacity="0" stroke-dasharray="3,4"/></svg>'
   const hint=$('#plot-info')
-  const legend=()=>hint.textContent=(profile?'沿槽位置 / m':'模拟时间 / s')+'　·　'+name+' / '+unit+'　·　移入曲线查看读数'
+  const legend=()=>hint.textContent=(profile?tr('Position / m','沿槽位置 / m'):tr('Time / s','模拟时间 / s'))+'　·　'+name+' / '+unit +tr(' · Hover for values','　·　移入曲线查看读数')
   legend()
   const area=$('#detail-chart')
   area.onpointerleave=()=>{
@@ -169,7 +173,7 @@ function chart(series,mode){
       const v=a[l][1]
       return '<b style="color:'+tint[i]+'">'+(Number.isFinite(v)?d(v,unit==='m'?3:2)+' '+unit:'—')+'</b>'
     })
-    hint.innerHTML=(profile?'位置 '+d(pos,2)+' m':'时间 '+d(pos,3)+' s')+'　'+vals.filter(Boolean).join('　')
+    hint.innerHTML=(profile?tr('Position ','位置 ')+d(pos,2)+' m':tr('Time ','时间 ')+d(pos,3)+' s')+'　'+vals.filter(Boolean).join('　')
   }
   return out
 }
@@ -177,13 +181,16 @@ function chart(series,mode){
 // Export only the live, manually measured samples. Density, motor and
 // material inputs are captured with each row to retain parameter changes.
 function saveSeries(tank,series){
-  const headings=tank?
+  const headings=tr(tank?
+    'Run,Time_s,Wave_range_m,Red_mean_height_m,Yellow_mean_height_m,Purple_mean_height_m,Mean_level_m,Air_gap_columns,RMS_speed_m_s,Spray_particles,Paddle_position_m,Red_relative_density,Yellow_relative_density,Purple_relative_density,Amplitude_m,Frequency_Hz,Paddle_on,Balls_released':
+    'Run,Target,Impact,Time_s,Center_dent_mm,Centroid_height_mm,Volume_pct,Peak_dent_mm,Broken_faces,Parts,Kinetic_energy_J,Target_stiffness_kPa,Target_toughness_J_m2,Base_mass_kg,Drop_height_m,Offset_m,Balls_released',
+    tank?
     '记录,模拟秒,水面高差_m,红球平均高度_m,黄球平均高度_m,紫球平均高度_m,水位_m,气隙列数,水速均方根_m_s,飞溅粒子数,推板位置_m,红球相对密度,黄球相对密度,紫球相对密度,幅度设定_m,频率设定_Hz,推板开启,已放球':
-    '记录,目标,冲击方式,模拟秒,中心下移_mm,质心高度_mm,体积百分数,峰值压陷_mm,断面,连通块,动能_J,目标硬度_kPa,目标结实度_J_m2,基准球质量设定_kg,落高设定_m,偏心量_m,已放球数'
+    '记录,目标,冲击方式,模拟秒,中心下移_mm,质心高度_mm,体积百分数,峰值压陷_mm,断面,连通块,动能_J,目标硬度_kPa,目标结实度_J_m2,基准球质量设定_kg,落高设定_m,偏心量_m,已放球数')
   const rows=[headings]
   for(const [i,r] of series.entries()){
-    const name=['最新','前一次','前两次'][i]
-    const prefix=tank?[name]:[name,molds[r.params.target].name,['正中','连击','偏心'][r.index]]
+    const name=tr(['Latest','Previous','Two runs ago'],['最新','前一次','前两次'])[i]
+    const prefix=tank?[name]:[name,moldName(r.params.target),shotName(r.index)]
     for(const row of r.samples){
       rows.push([...prefix,...row.map(x=>Number.isFinite(x)?+x.toFixed(7):'')].join(','))
     }
@@ -191,7 +198,7 @@ function saveSeries(tank,series){
   const blob=new Blob(['\uFEFF',rows.join('\r\n'),'\r\n'],{type:'text/csv;charset=utf-8'})
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob)
-  a.download='JellyTank-'+(tank?'造浪水槽':'果冻冲击')+'.csv'
+  a.download='JellyTank-'+(tank?tr('Wave-tank','造浪水槽'):tr('Jelly-impact','果冻冲击'))+'.csv'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
@@ -199,24 +206,25 @@ function saveSeries(tank,series){
 export function compare(b,replay){
   const tank=b.isTank,root=$('#scope')
   const series=[b.trial,...b.trials].filter(r=>r?.samples.length>1).slice(0,3)
-  const tabs=modes[+tank]
-  const tableHeader=tank?['最大高差 m','气隙列数','水位 m']:['峰值 mm','周期 ms','最低体积 %','断面 / 块']
+  const tabs=modes()[+tank]
+  const tableHeader=tr(tank?['Max range (m)','Air gaps','Level (m)']:['Peak (mm)','Period (ms)','Min vol. (%)','Breaks / parts'],
+    tank?['最大高差 m','气隙列数','水位 m']:['峰值 mm','周期 ms','最低体积 %','断面 / 块'])
   const hints=tank?
-    '纵向剖面取各次实验的最后一次采样。高差和含气隙的列数都取采样峰值。两层水体间至少间隔两格空气，才计为一列。':
-    '峰值取受压点的最大下移。正中单击且未开裂时，以平滑后质心前两次低谷的时间差估计受载周期。记录不足时留空。'
+    tr('The profile shows the last sample along the tank. The table reports the largest wave range and the highest count of columns with an air gap. A gap must span at least two air cells between layers of water.','纵向剖面取各次实验的最后一次采样。高差和含气隙的列数都取采样峰值。两层水体间至少间隔两格空气，才计为一列。'):
+    tr('Peak dent is the largest downward movement at the impact site. For a single centered hit without cracks, the time between the first two minima in the smoothed centroid height estimates the loaded period. A dash means the estimate is unavailable.','峰值取受压点的最大下移。正中单击且未开裂时，以平滑后质心前两次低谷的时间差估计受载周期。记录不足时留空。')
   const control=tank?
-    '静水起步，只开推板，固定 0.37 Hz':
-    '正中击打莓果，固定 16 kPa、4.6 kg 和 34 cm'
+    tr('Start from still water with only the paddle at 0.37 Hz.','静水起步，只开推板，固定 0.37 Hz'):
+    tr('Hit Berry in the center at 16 kPa, 4.6 kg and 34 cm.','正中击打莓果，固定 16 kPa、4.6 kg 和 34 cm')
   const values=tank?[15,40,76]:[190,106,54]
-  root.innerHTML='<div class="guide-head"><h2>'+icon('chart')+(tank?'水槽':'果冻')+'实验对照</h2>'+
-  (series.length?'<button class="csv" data-save title="下载当前各次实验的时间序列">'+icon('save')+'保存 CSV</button>':'')+
-  '<button class="square" aria-label="关闭" data-close>'+icon('close')+'</button></div>'+
+  root.innerHTML='<div class="guide-head"><h2>'+icon('chart')+tr(tank?'Wave tank runs':'Jelly impact runs',(tank?'水槽':'果冻')+'实验对照')+'</h2>'+
+  (series.length?'<button class="csv" data-save title="'+tr('Download the samples from each run','下载当前各次实验的时间序列')+'">'+icon('save')+tr('Save CSV','保存 CSV')+'</button>':'')+
+  '<button class="square" aria-label="'+tr('Close','关闭')+'" data-close>'+icon('close')+'</button></div>'+
   '<div class="scope-body"><div class="data-tabs">'+tabs.map(([label],i)=>'<button data-chart="'+i+'">'+label+'</button>').join('')+'</div>'+
   '<div id="detail-chart"></div><div id="plot-info"></div>'+
-  (series.length?'<table><thead><tr><th>记录</th><th>实验条件</th>'+tableHeader.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+series.map(row).join('')+'</tbody></table>':'')+
-  '<p>'+hints+' 页面内保留最近三次手动实验。</p>'+
-  '<div class="samples"><div><strong>'+(tank?'推幅对照':'结实度对照')+'</strong><small>'+control+'</small></div>'+
-  values.map(v=>'<button data-trial="'+v+'" title="用这组初始条件开始一次实验">'+icon('play')+v+(tank?' cm':' J/m²')+'</button>').join('')+'</div></div>'
+  (series.length?'<div class="run-table"><table><thead><tr><th>'+tr('Run','记录')+'</th><th>'+tr('Settings','实验条件')+'</th>'+tableHeader.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+series.map(row).join('')+'</tbody></table></div>':'')+
+  '<p>'+hints+tr(' The page keeps the last three manual runs.',' 页面内保留最近三次手动实验。')+'</p>'+
+  '<div class="samples"><div><strong>'+(tank?tr('Compare amplitudes','推幅对照'):tr('Compare toughness','结实度对照'))+'</strong><small>'+control+'</small></div>'+
+  values.map(v=>'<button data-trial="'+v+'" title="'+tr('Start a run with these settings','用这组初始条件开始一次实验')+'">'+icon('play')+v+(tank?' cm':' J/m²')+'</button>').join('')+'</div></div>'
   const show=i=>{
     for(const el of root.querySelectorAll('[data-chart]'))el.setAttribute('aria-pressed',+el.dataset.chart===i)
     $('#plot-info').textContent=''

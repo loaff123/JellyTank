@@ -2,18 +2,18 @@
 
 [English](README.md) · **简体中文**
 
-[在线体验果冻冲击](https://loaff123.github.io/JellyTank/#jelly) · [在线体验造浪水槽](https://loaff123.github.io/JellyTank/#tank) · [查看实测数据](验收记录.md)
+[在线体验果冻冲击](https://loaff123.github.io/JellyTank/?lang=zh#jelly) · [在线体验造浪水槽](https://loaff123.github.io/JellyTank/?lang=zh#tank) · [查看实测数据](验收记录.md)
 
 在桌面 Chrome 里做两个三维物理实验。给果冻换一种结实度，看同一颗球能不能把它砸开。让十五颗同样大小的球落进水槽，改变它们的密度，再把推板的行程慢慢加大。
 
 | 果冻冲击 | 造浪水槽 |
 |:--|:--|
-| [![金属球压入莓果，周围向外鼓起](docs/impact.png)](https://loaff123.github.io/JellyTank/#jelly) | [![浪峰越过斜坡，水舌向前翻卷](docs/wave.png)](https://loaff123.github.io/JellyTank/#tank) |
+| [![金属球压入莓果，周围向外鼓起](docs/impact.png)](https://loaff123.github.io/JellyTank/?lang=zh#jelly) | [![浪峰越过斜坡，水舌向前翻卷](docs/wave.png)](https://loaff123.github.io/JellyTank/?lang=zh#tank) |
 | [![第三次冲击后果冻沿裂口分成四块](docs/fracture.png)](docs/fracture.png) | [![球入水激起水冠，三组球开始下潜](docs/entry.png)](docs/entry.png) |
 
 ## 运行
 
-在线版需要支持 WebGPU 并启用硬件加速的桌面浏览器。操作界面为简体中文。打开后，选择 **预设演示** 看完整过程，或用 **手动实验** 自己调参数。
+在线版需要支持 WebGPU 并启用硬件加速的桌面浏览器。上面的链接直接打开中文版。默认首页为英文，点击页顶的 **中文** 或 **English** 可切换语言，保留当前实验和测量记录。打开后，选择 **预设演示** 看完整过程，或用 **手动实验** 自己调参数。
 
 要在本机离线运行，先[下载项目](https://github.com/loaff123/JellyTank/archive/refs/heads/main.zip)并解压。Windows 下双击 **启动实验室.cmd**。它会选择空闲本机端口，在 Chrome 新窗口打开果冻实验台。使用时保留命令窗口，结束后关闭该窗口或按 Ctrl+C。直接双击 HTML 会受浏览器的本地文件限制。
 

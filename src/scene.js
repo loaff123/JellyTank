@@ -1,3 +1,4 @@
+import {tr} from './locale.js'
 import {Fluid,defaultsTank,RATE} from './fluid.js'
 import {TankView,tankHome} from './tank.js'
 import {Jelly,defaultsJelly,HZ} from './jelly.js'
@@ -271,7 +272,7 @@ export class Bench extends Scene {
     this.lastProbe=now
     this.polling=m.inspect(true).then(s=>{
       if(version!==this.version)return
-      if(s.bad)throw Error('流体求解器出现无效粒子')
+      if(s.bad)throw Error(tr('The fluid solver produced an invalid particle.','流体求解器出现无效粒子'))
       const dt=s.t-(this.waterStats?.t??s.t)
       this.waterStats=s
       if(!this.demo){
@@ -313,7 +314,7 @@ export function exportAPI(devicePromise,container,freeze,thaw){
   return Object.freeze({
     runs,
     async begin(runId,{fps}={}){
-      if(!Number.isInteger(fps)||fps<=0)throw new RangeError('fps 需要为正整数')
+      if(!Number.isInteger(fps)||fps<=0)throw new RangeError(tr('fps must be a positive integer.','fps 需要为正整数'))
       const reel=preset(runId)
       const version=++token
       freeze()
@@ -327,7 +328,7 @@ export function exportAPI(devicePromise,container,freeze,thaw){
       }
       for(const [name,s] of Object.entries(cache))s.canvas.hidden=name!==key
       const scene=await cache[key].initialize()
-      if(version!==token)throw Error('导出已取消')
+      if(version!==token)throw Error(tr('Export canceled.','导出已取消'))
       rewind(scene.sim,reel)
       const frames=reel.duration*fps
       active={reel,scene,frames,fps}
@@ -335,8 +336,8 @@ export function exportAPI(devicePromise,container,freeze,thaw){
       return {frames}
     },
     async frame(i){
-      if(!active)throw new Error('请先调用 videoExport.begin')
-      if(!Number.isInteger(i)||i<0||i>=active.frames)throw new RangeError('不在本段帧号范围')
+      if(!active)throw new Error(tr('Call videoExport.begin first.','请先调用 videoExport.begin'))
+      if(!Number.isInteger(i)||i<0||i>=active.frames)throw new RangeError(tr('Frame number outside the current clip.','不在本段帧号范围'))
       await draw(active,i/active.fps)
     },
     end(){

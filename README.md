@@ -11,15 +11,15 @@ Drop a metal ball onto a block of jelly. How much can you weaken the jelly befor
 | [![A metal ball sinks into the jelly](docs/impact.png)](https://loaff123.github.io/JellyTank/#jelly) | [![A wave breaks over the ramp](docs/wave.png)](https://loaff123.github.io/JellyTank/#tank) |
 | [![The third impact leaves four pieces](docs/fracture.png)](docs/fracture.png) | [![Three groups of balls enter the water](docs/entry.png)](docs/entry.png) |
 
-Open either experiment in **desktop Chrome with WebGPU and hardware acceleration enabled**. The controls are in Simplified Chinese. Click **预设演示** for a guided run or **手动实验** to change the parameters yourself.
+Open either experiment in **desktop Chrome with WebGPU and hardware acceleration enabled**. The lab opens in English. Choose **中文** at the top to switch to Simplified Chinese while keeping your experiment and measurements. Choose **Demos** for a guided run or **Manual** to change the parameters yourself.
 
 ## Three things to try
 
-1. **Watch an impact.** Under **预设演示**, choose a center hit, repeated hits or an off-center hit. The fourth demo takes you to the wave tank. Drag to take over the camera, or enable sound in the top right.
-2. **Compare cracks.** Switch to **手动实验** and open **实验对照** in the jelly lab. Try 190, 106 and 54 J/m². Let each simulation run for at least half a second after impact. Compare the number of broken faces with the number of connected pieces. A crack can open while the base still holds the jelly together.
-3. **Reverse buoyancy.** In the tank, click **释放小球** to drop the balls. Once they settle, click **对调浮沉** to swap densities. Dropping the balls again returns them to their starting positions while the water keeps moving. For a separate experiment, reset the tank and run only the paddle at 0.37 Hz. Compare strokes of 15, 40 and 76 cm.
+1. **Watch an impact.** Under **Demos**, choose a center hit, repeated hits or an off-center hit. For the fourth demo, open **Wave tank** and select **Demos**. Drag to take over the camera, or enable sound in the top right.
+2. **Compare cracks.** Switch to **Manual** and open **Compare** in the jelly lab. Try 190, 106 and 54 J/m². Let each simulation run for at least half a second after impact. Compare the number of broken faces with the number of connected pieces. A crack can open while the base still holds the jelly together.
+3. **Reverse buoyancy.** In the tank, click **Drop balls** to drop the balls. Once they settle, click **Swap densities** to swap densities. Dropping the balls again returns them to their starting positions while the water keeps moving. For a separate experiment, reset the tank and run only the paddle at 0.37 Hz. Compare strokes of 15, 40 and 76 cm.
 
-**实验对照** overlays the last three manual runs for each lab. Export them as CSV before leaving the page. Enter parameter values in the panel on the right, then click **重播** to replay the run. Reset keeps the parameters you entered. Restore defaults returns them to their original values.
+**Compare** overlays the last three manual runs for each lab. Export them as CSV before leaving the page. Enter parameter values in the panel on the right, then click **Replay** to replay the run. Reset keeps the parameters you entered. **Defaults** returns them to their original values.
 
 | Input | Action |
 | --- | --- |

@@ -1,3 +1,4 @@
+import {tr} from './locale.js'
 // World units are metres, seconds and kilograms. The GPU works with pressure
 // impulses divided by a cell's mass. All reductions affecting physics are integer.
 export const H=.08, NX=128, NY=76, NZ=36, L=NX*H, W=NZ*H, CEIL=NY*H
@@ -45,17 +46,17 @@ export function seedBalls(density,stagger=false){
   return b
 }
 export async function getDevice(onError=console.error){
-  if(!navigator.gpu)throw Error('WebGPU 未启用。请用 Chrome 通过本机启动器打开，检查硬件加速。')
+  if(!navigator.gpu)throw Error(tr('WebGPU is unavailable. Check hardware acceleration and use HTTPS or localhost.','WebGPU 未启用。请检查硬件加速，并使用 HTTPS 或本机启动器打开。'))
   const a=await navigator.gpu.requestAdapter()
-  if(!a)throw Error('Chrome 没有找到可用的 WebGPU 适配器。')
+  if(!a)throw Error(tr('Chrome could not find a WebGPU adapter.','Chrome 没有找到可用的 WebGPU 适配器。'))
   const d=await a.requestDevice()
   d.addEventListener('uncapturederror',e=>{onError(e.error.message)})
-  d.lost.then(info=>{if(info.reason!=='destroyed')onError('GPU 设备连接中断。请刷新页面。'+info.message)})
+  d.lost.then(info=>{if(info.reason!=='destroyed')onError(tr('The GPU connection was lost. Refresh this page. ','GPU 设备连接中断。请刷新页面。')+info.message)})
   return d
 }
 export async function shader(device,name,header=''){
   const response=await fetch(new URL(name,import.meta.url))
-  if(!response.ok)throw Error('无法读取 '+name)
+  if(!response.ok)throw Error(tr('Could not load ','无法读取 ')+name)
   const code=header+'\n'+await response.text(),m=device.createShaderModule({code,label:name})
   const report=await m.getCompilationInfo()
   const problems=report.messages.filter(msg=>msg.type==='error')

@@ -1,3 +1,4 @@
+import {tr} from './locale.js'
 import {dot,ballColors} from './panel.js'
 import {clamp} from './optics.js'
 const $=s=>document.querySelector(s)
@@ -16,16 +17,21 @@ export class Meter {
     }
   }
   show(b){
-    const keys=b.isTank?['红球高度','黄球高度','紫球高度']:['峰值压陷','体积比','断面 / 连通块']
+    const keys=b.isTank?
+      tr(['Red height','Yellow height','Purple height'],['红球高度','黄球高度','紫球高度']):
+      tr(['Peak dent','Volume','Breaks / parts'],['峰值压陷','体积比','断面 / 连通块'])
     const unit=b.isTank?['m','m','m']:['mm','%','']
-    const hints=b.isTank?keys.map(k=>'从槽底水平面量起的组内平均'+k):[
-      '目标果冻上部受压材料点的最大下移量','目标果冻的体积相对未加载参考网格的比值','已断开的体素界面总数和当前独立部分数']
+    const hints=b.isTank?keys.map((k,i)=>tr('Mean height of the '+['red','yellow','purple'][i]+' ball centers above the tank floor','从槽底水平面量起的组内平均'+k)):tr([
+      'Greatest downward displacement at the point of impact',
+      'Current volume as a percentage of the undeformed mesh volume',
+      'Broken cell interfaces and separate pieces in the target jelly'],[
+      '目标果冻上部受压材料点的最大下移量','目标果冻的体积相对未加载参考网格的比值','已断开的体素界面总数和当前独立部分数'])
     cells.forEach((el,i)=>{
       el.title=hints[i]
-      el.innerHTML='<span>'+(b.isTank?dot(ballColors[i])+'　':'')+keys[i]+'</span><div><big>—</big><small>'+unit[i]+'</small></div>'
+      el.innerHTML='<span>'+(b.isTank?dot(ballColors[i])+' ':'')+keys[i]+'</span><div><big>—</big><small>'+unit[i]+'</small></div>'
     })
     this.labels=cells.map(c=>c.querySelector('big'))
-    $('#graph-label').textContent=b.isTank?'水面高差  /  m':'中心压陷  /  mm'
+    $('#graph-label').textContent=b.isTank?tr('Wave range / m','水面高差  /  m'):tr('Center dent / mm','中心压陷  /  mm')
     if(b.readings)this.report(b,...b.readings)
     else this.report(b,0,...(b.isTank?(b.sim.holdY??[0,0,0]).map(v=>v.toFixed(2)):['0.0','100.00','0 / 1']))
     this.paint(b)

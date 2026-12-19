@@ -1,12 +1,13 @@
 // The director controls only cameras, sampling, initial conditions,
 // release instructions and the piston drive. All subsequent motion
 // and all rupture decisions belong to the two physical solvers.
+import {tr} from './locale.js'
 import {clamp,mix,smooth,frameKeys} from './optics.js'
 import {HZ,defaultsJelly} from './jelly.js'
 import {RATE,defaultsTank} from './fluid.js'
 
 export const runs=Object.freeze(['jelly-center','jelly-multi','jelly-offset','tank-full'])
-export const titles=['正中冲击','连击破裂','偏心冲击','风浪水槽']
+export const demoTitle=i=>tr(['Center hit','Triple impact','Off-center hit','Breaking waves'],['正中冲击','连击破裂','偏心冲击','风浪水槽'])[i]
 export const duration=id=>[8,10,8,20][runs.indexOf(id)]
 
 // Monotone cubic interpolation avoids speed jumps when entering slow motion.
@@ -118,11 +119,11 @@ const tank={
 const reels=[center,multi,offset,tank]
 export function preset(id){
   const i=runs.indexOf(id)
-  if(i<0)throw new RangeError('未知演示 '+id)
+  if(i<0)throw new RangeError(tr('Unknown demo ','未知演示 ')+id)
   const isTank=i===3
   const config=reels[i]
   return {
-    id,title:titles[i],duration:duration(id),isTank,rate:isTank?RATE:HZ,
+    id,title:demoTitle(i),duration:duration(id),isTank,rate:isTank?RATE:HZ,
     params:{...(isTank?defaultsTank():defaultsJelly()),...structuredClone(config.params)},
     control:isTank?driveTank:undefined,
     time:t=>retime(config.speed,t),camera:t=>frameKeys(config.lens,t)

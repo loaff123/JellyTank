@@ -1,3 +1,4 @@
+import {tr,initLanguage} from './locale.js'
 import {getDevice} from './fluid.js'
 import {clamp} from './optics.js'
 import {Bench,exportAPI} from './scene.js'
@@ -14,10 +15,41 @@ const press=(q,key)=>each('[data-'+q+']',el=>el.setAttribute('aria-pressed',el.d
 const sound=new LabSound()
 const meter=new Meter()
 const viewport=$('#viewport'),sheet=$('#settings'),dialog=$('#guide')
-const device=getDevice(fail)
 const labs={}
 let active,frozen=false,failed=false,drag=null,lastTime=0,noticeTimer,updating=true
 mountIcons()
+
+function soundLabel(){
+  const el=$('#sound')
+  const on=el.getAttribute('aria-pressed')==='true'
+  const label=on?tr('Sound on','音效开'):tr('Sound off','音效关')
+  el.innerHTML=icon(on?'volume':'silent')+'<span>'+label+'</span>'
+  el.setAttribute('aria-label',label)
+}
+function loadingLabels(b){
+  $('#loading b').textContent=b.isTank?tr('Preparing the wave tank','正在准备造浪水槽'):tr('Preparing the jelly lab','正在准备果冻实验台')
+  $('#loading span').textContent=b.isTank?tr('Initializing the 3D particle grid','初始化三维粒子网格'):tr('Initializing soft bodies and ray tracing','初始化体积软体与光线追踪')
+}
+function instruction(b){
+  $('#instruction').textContent=b.demo&&!b.pose?tr('Auto camera · Drag to take over','自动运镜　·　拖动接管'):tr('Drag to rotate · Scroll to zoom','拖动旋转　·　滚轮缩放')
+}
+initLanguage(()=>{
+  soundLabel()
+  $('#notice').hidden=true
+  $('#notice').textContent=''
+  // Both dialogs are modal, so a language switch happens with them closed.
+  $('#guide-text').replaceChildren()
+  $('#scope').replaceChildren()
+  if(!active)return
+  const scroll=sheet.scrollTop
+  paintPanel()
+  sheet.scrollTop=scroll
+  if(!active.loaded){loadingLabels(active);return}
+  meter.show(active)
+  state(active)
+})
+soundLabel()
+const device=getDevice(fail)
 
 function notify(message){
   const msg=$('#notice')
@@ -30,7 +62,15 @@ function fail(e){
   console.error(e)
   const el=$('#failure')
   el.hidden=false
-  el.textContent='实验台未能正常运行\n'+(e?.message||String(e))+'\n请用项目的启动器打开 Chrome，并确认图形加速和 WebGPU 可用。'
+  el.textContent=tr('The lab could not start or continue.','实验台未能正常运行')+'\n'+(e?.message||String(e))+'\n'+
+    tr('Use desktop Chrome with WebGPU and hardware acceleration enabled. For local files, start the included server first.','请使用启用图形加速和 WebGPU 的桌面 Chrome。本地运行时请先打开项目启动器。')
+  const url=new URL(location.href)
+  url.searchParams.set('lang',tr('zh','en'))
+  const other=document.createElement('a')
+  other.href=url.href
+  other.lang=tr('zh-CN','en')
+  other.textContent=tr('中文','English')
+  el.append(other)
 }
 function audioState(){
   sound.gate(!frozen && !failed && active?.running && !document.hidden)
@@ -44,12 +84,17 @@ function state(b){
   if(active!==b||!b.loaded)return
   const paused=b.state==='paused',ended=b.state==='done',ready=b.state==='ready'
   $('#launch').innerHTML=launch(b)
-  $('#live').textContent=({ready:b.demo?'演示就绪':'就绪',running:b.demo?'演示中':'运行中',paused:'已暂停',done:b.demo?'演示结束':'已停稳'})[b.state]
+  $('#live').textContent=({
+    ready:b.demo?tr('Demo ready','演示就绪'):tr('Ready','就绪'),
+    running:b.demo?tr('Playing','演示中'):tr('Running','运行中'),
+    paused:tr('Paused','已暂停'),
+    done:b.demo?tr('Finished','演示结束'):tr('Settled','已停稳')
+  })[b.state]
   $('#status').dataset.state=b.state
-  $('#pause').innerHTML=b.running?icon('pause')+'暂停':paused?icon('play')+'继续':ended?icon('replay')+'重播':icon('pause')+'暂停'
+  $('#pause').innerHTML=paused?icon('play')+tr('Resume','继续'):ended?icon('replay')+tr('Replay','重播'):icon('pause')+tr('Pause','暂停')
   $('#pause').disabled=ready;$('#step').disabled=!paused
   $('#movie-progress').hidden=!b.demo
-  $('#instruction').textContent=b.demo&&!b.pose?'自动运镜　·　拖动接管':'拖动旋转　·　滚轮缩放'
+  instruction(b)
   press('rate',b.speed)
   updateTime(b)
   if(!updating)audioState()
@@ -65,7 +110,7 @@ function lens(b){
   if(u*ppm>168)u*=.5
   $('#scale i').style.width=(ppm*u).toFixed(1)+'px'
   $('#scale span').textContent=u>=1?u+' m':Math.round(u*100)+' cm'
-  $('#instruction').textContent=b.demo&&!b.pose?'自动运镜　·　拖动接管':'拖动旋转　·　滚轮缩放'
+  instruction(b)
 }
 const hooks={
   error:fail,state,lens,
@@ -103,8 +148,7 @@ async function enter(kind){
   document.body.dataset.lab=kind
   $('#notice').hidden=true
   $('#loading').hidden=b.loaded
-  $('#loading b').textContent=kind==='tank'?'正在准备造浪水槽':'正在准备果冻实验台'
-  $('#loading span').textContent=kind==='tank'?'初始化三维粒子网格':'初始化体积软体与光线追踪'
+  loadingLabels(b)
   for(const lab of Object.values(labs))lab.canvas.hidden=b!==lab
   paintPanel()
   if(!b.loaded)await b.prepare()
@@ -128,13 +172,15 @@ function playAction(action){
   if(action==='drop'){
     if(!b.drop()){
       const full=b.sim.balls.length+(b.index===1?3:1)>15
-      notify(b.sim.queue.length?'本轮连击仍在进行。':full?'台面已放满，请重播或重置。':'释放位置有球，请稍候或调高落点。')
+      notify(b.sim.queue.length?tr('The three-ball sequence is still running.','本轮连击仍在进行。'):
+        full?tr('The stage is full. Replay or reset to clear it.','台面已放满，请重播或重置。'):
+        tr('A ball is in the way. Wait or raise the drop height.','释放位置有球，请稍候或调高落点。'))
     }
   }else if(action==='default'){
     b.params=b.defaults();b.restage();paintPanel()
   }else if(action==='swap'){
     for(const [i,n] of [2.3,1,.4].entries())b.change('rho'+i,n,true)
-    paintPanel();notify('红球 2.30　黄球 1.00　紫球 0.40')
+    paintPanel();notify(tr('Red 2.30 · Yellow 1.00 · Purple 0.40','红球 2.30　黄球 1.00　紫球 0.40'))
   }else if(action==='motor')b.toggleMotor()
   else if(action==='watch'){
     if(b.running||b.state==='paused')b.pause()
@@ -158,17 +204,17 @@ document.addEventListener('click',async e=>{
   if(el.id==='sound'){
     try{
       const on=await sound.toggle()
-      el.innerHTML=icon(on?'volume':'silent')+'<span>音效'+(on?'开':'关')+'</span>'
       el.setAttribute('aria-pressed',on)
+      soundLabel()
       audioState()
-    }catch{notify('浏览器暂时无法播放音效。')}
+    }catch{notify(tr('The browser could not play audio.','浏览器暂时无法播放音效。'))}
     return
   }
   if(el.id==='full'){
     try{
       if(document.fullscreenElement)await document.exitFullscreen()
       else await document.documentElement.requestFullscreen()
-    }catch{notify('可使用 F11 切换全屏。')}
+    }catch{notify(tr('Press F11 to toggle fullscreen.','可使用 F11 切换全屏。'))}
     return
   }
   if(el.id==='compare'&&b?.loaded&&!b.demo){
@@ -206,7 +252,7 @@ document.addEventListener('click',async e=>{
     select('demo',+d.reel)
   }else if(d.rate){b.speed=+d.rate;press('rate',b.speed)}
   else if(['pause','step','replay','reset'].includes(el.id))playAction(el.id)
-  else if(el.id==='focus'){b.setCamera();notify(b.demo?'已恢复自动运镜':'已恢复初始视角')}
+  else if(el.id==='focus'){b.setCamera();notify(b.demo?tr('Auto camera restored','已恢复自动运镜'):tr('Camera reset','已恢复初始视角'))}
   else if(el.id==='angle'){
     const cam=b.home
     b.pov=(b.pov+1)%3
@@ -228,7 +274,7 @@ function slider(e,final){
   num.value=v.toFixed(+num.dataset.digits)
   input.style.setProperty('--val',100*(v-input.min)/(input.max-input.min)+'%')
   b.change(key,v/factor(key),final)
-  if(key==='modulus')$('#hardness').textContent='目标 '+Math.round(v*molds[b.params.target].hard*10)/10+' kPa'
+  if(key==='modulus')$('#hardness').textContent=tr('Target ','目标 ')+Math.round(v*molds[b.params.target].hard*10)/10+' kPa'
 }
 sheet.addEventListener('input',e=>slider(e,false))
 sheet.addEventListener('change',e=>slider(e,true))
@@ -256,7 +302,7 @@ viewport.addEventListener('wheel',e=>{
 },{passive:false})
 document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||frozen||dialog.open||$('#scope').open||!active?.loaded)return
-  if(e.target.matches('input,textarea,select'))return
+  if(e.target.matches('input,textarea,select') || (e.target.matches('[data-lang]')&&e.code==='Space'))return
   if(e.code==='Space'){
     e.preventDefault()
     if(e.repeat)return

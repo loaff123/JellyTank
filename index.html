@@ -1,67 +1,71 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f1f6fa">
-  <meta name="description" content="用三维体积软体和三维粒子水体，观察冲击、断裂、浮沉与翻卷破浪。">
-  <title>JellyTank · 物理实验室</title>
+  <meta name="description" content="Drop metal balls onto jelly and generate breaking waves in a 3D physics lab. Compare fractures, buoyancy and wave heights." data-zh-content="用三维体积软体和三维粒子水体，观察冲击、断裂、浮沉与翻卷破浪。">
+  <title data-zh="JellyTank · 物理实验室">JellyTank · Physics Lab</title>
   <link rel="icon" href="./src/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./src/lab.css">
+  <link rel="stylesheet" href="./src/lab.css?v=2">
 </head>
 <body data-lab="jelly">
 <div id="app">
   <header class="mast">
-    <div class="brand"><img src="./src/mark.svg" width="40" height="40" alt=""><div>JellyTank<span>物理实验室</span></div></div>
-    <nav id="tabs" aria-label="实验台">
-      <button data-switch="jelly" aria-pressed="true"><i data-icon="gel"></i>果冻冲击</button>
-      <button data-switch="tank" aria-pressed="false"><i data-icon="water"></i>造浪水槽</button>
+    <div class="brand"><img src="./src/mark.svg" width="40" height="40" alt=""><div>JellyTank<span data-zh="物理实验室">Physics Lab</span></div></div>
+    <nav id="tabs" aria-label="Experiments" data-zh-label="实验台">
+      <button data-switch="jelly" aria-pressed="true"><i data-icon="gel"></i><span data-zh="果冻冲击">Jelly impact</span></button>
+      <button data-switch="tank" aria-pressed="false"><i data-icon="water"></i><span data-zh="造浪水槽">Wave tank</span></button>
     </nav>
     <div class="utilities">
-      <button id="sound" title="开关音效" aria-pressed="false"><i data-icon="silent"></i><span>音效关</span></button>
-      <button id="help" class="square" aria-label="实验指南" title="实验指南和快捷键"><i data-icon="help"></i></button>
-      <button id="full" class="square" aria-label="全屏" title="切换全屏"><i data-icon="full"></i></button>
+      <div class="languages" role="group" aria-label="Language" data-zh-label="语言">
+        <button data-lang="en" lang="en" aria-pressed="true">English</button>
+        <button data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+      </div>
+      <button id="sound" title="Toggle sound" data-zh-title="开关音效" aria-pressed="false"><i data-icon="silent"></i><span>Sound off</span></button>
+      <button id="help" class="square" aria-label="Lab guide" data-zh-label="实验指南" title="Lab guide and shortcuts" data-zh-title="实验指南和快捷键"><i data-icon="help"></i></button>
+      <button id="full" class="square" aria-label="Fullscreen" data-zh-label="全屏" title="Toggle fullscreen" data-zh-title="切换全屏"><i data-icon="full"></i></button>
     </div>
   </header>
   <main>
-    <section class="stage" aria-label="三维实时模拟">
+    <section class="stage" aria-label="Live 3D simulation" data-zh-label="三维实时模拟">
       <div id="viewport">
-        <canvas id="jelly" aria-label="果冻实验台，可用鼠标旋转和缩放"></canvas>
-        <canvas id="tank" aria-label="造浪水槽，可用鼠标旋转和缩放" hidden></canvas>
-        <div id="status" class="glass"><i></i><span id="live">准备中</span><b></b><time id="timer">0.000 s</time></div>
+        <canvas id="jelly" aria-label="Jelly lab. Drag to rotate and scroll to zoom." data-zh-label="果冻实验台，可用鼠标旋转和缩放"></canvas>
+        <canvas id="tank" aria-label="Wave tank. Drag to rotate and scroll to zoom." data-zh-label="造浪水槽，可用鼠标旋转和缩放" hidden></canvas>
+        <div id="status" class="glass"><i></i><span id="live" data-zh="准备中">Loading</span><b></b><time id="timer">0.000 s</time></div>
         <div class="viewtools glass">
-          <button id="compare" title="查看最近三组数据或启动对照实验" aria-haspopup="dialog"><i data-icon="chart"></i>实验对照</button>
-          <button class="square" id="angle" title="切换正面、俯视与斜视角度" aria-label="切换机位"><i data-icon="cube"></i></button>
-          <button class="square" id="focus" title="恢复默认镜头，双击画面也可复位" aria-label="恢复默认镜头"><i data-icon="focus"></i></button>
+          <button id="compare" title="Compare the last three runs or start a new test" data-zh-title="查看最近三组数据或启动对照实验" aria-haspopup="dialog"><i data-icon="chart"></i><span data-zh="实验对照">Compare</span></button>
+          <button class="square" id="angle" title="Cycle through front, overhead and angled views" data-zh-title="切换正面、俯视与斜视角度" aria-label="Switch camera" data-zh-label="切换机位"><i data-icon="cube"></i></button>
+          <button class="square" id="focus" title="Reset the camera or double-click the scene" data-zh-title="恢复默认镜头，双击画面也可复位" aria-label="Reset camera" data-zh-label="恢复默认镜头"><i data-icon="focus"></i></button>
         </div>
-        <div id="scale" aria-label="画面中心近似比例尺"><span>10 cm</span><i></i></div>
-        <div id="instruction">拖动旋转<span>·</span>滚轮缩放</div>
-        <div id="loading"><div class="turn"></div><b>正在准备实验台</b><span>初始化 WebGPU</span></div>
+        <div id="scale" aria-label="Approximate scale at the center of the view" data-zh-label="画面中心近似比例尺"><span>10 cm</span><i></i></div>
+        <div id="instruction" data-zh="拖动旋转　·　滚轮缩放">Drag to rotate · Scroll to zoom</div>
+        <div id="loading"><div class="turn"></div><b data-zh="正在准备实验台">Preparing the lab</b><span data-zh="初始化 WebGPU">Starting WebGPU</span></div>
         <div id="notice" role="status" hidden></div>
       </div>
       <div id="movie-progress" hidden><div></div></div>
       <div class="instrument">
-        <div class="graph"><span id="graph-label">压陷曲线</span><canvas id="plot" aria-label="实测变化曲线"></canvas></div>
+        <div class="graph"><span id="graph-label" data-zh="压陷曲线">Indentation</span><canvas id="plot" aria-label="Live measurements" data-zh-label="实测变化曲线"></canvas></div>
         <div class="reading" id="m0"></div>
         <div class="reading" id="m1"></div>
         <div class="reading" id="m2"></div>
       </div>
       <div class="playback">
         <div class="actions">
-          <button id="pause" title="空格键暂停或继续" disabled><i data-icon="pause"></i>暂停</button>
-          <button id="step" class="square" title="暂停时步进 1/24 秒" aria-label="单步前进" disabled><i data-icon="step"></i></button>
-          <button id="replay" title="按当前设置从头运行"><i data-icon="replay"></i>重播</button>
-          <button id="reset" title="清空实验现场，保留参数"><i data-icon="reset"></i>重置</button>
+          <button id="pause" title="Press Space to pause or resume" data-zh-title="空格键暂停或继续" disabled><i data-icon="pause"></i><span data-zh="暂停">Pause</span></button>
+          <button id="step" class="square" title="Advance 1/24 s while paused" data-zh-title="暂停时步进 1/24 秒" aria-label="Step forward" data-zh-label="单步前进" disabled><i data-icon="step"></i></button>
+          <button id="replay" title="Restart with the current settings" data-zh-title="按当前设置从头运行"><i data-icon="replay"></i><span data-zh="重播">Replay</span></button>
+          <button id="reset" title="Clear the scene and keep settings" data-zh-title="清空实验现场，保留参数"><i data-icon="reset"></i><span data-zh="重置">Reset</span></button>
         </div>
-        <div class="rates" aria-label="播放速度">
-          <label>速度</label><button data-rate="0.25">0.25×</button><button data-rate="0.5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button>
+        <div class="rates" aria-label="Playback speed" data-zh-label="播放速度">
+          <label data-zh="速度">Speed</label><button data-rate="0.25">0.25×</button><button data-rate="0.5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button>
         </div>
       </div>
     </section>
-    <aside class="inspector" aria-label="实验控制">
+    <aside class="inspector" aria-label="Experiment controls" data-zh-label="实验控制">
       <div class="mode">
-        <button data-mode="manual" aria-pressed="true"><i data-icon="tune"></i>手动实验</button>
-        <button data-mode="demo" aria-pressed="false"><i data-icon="movie"></i>预设演示</button>
+        <button data-mode="manual" aria-pressed="true"><i data-icon="tune"></i><span data-zh="手动实验">Manual</span></button>
+        <button data-mode="demo" aria-pressed="false"><i data-icon="movie"></i><span data-zh="预设演示">Demos</span></button>
       </div>
       <div id="settings"></div>
       <div id="launch"></div>
@@ -69,9 +73,9 @@
   </main>
 </div>
 <div id="capture" hidden></div>
-<dialog id="scope" aria-label="手动实验数据对照"></dialog>
+<dialog id="scope" aria-label="Compare manual experiments" data-zh-label="手动实验数据对照"></dialog>
 <dialog id="guide">
-  <div class="guide-head"><h2>实验指南</h2><button class="square" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <div class="guide-head"><h2 data-zh="实验指南">Lab guide</h2><button class="square" aria-label="Close" data-zh-label="关闭"><i data-icon="close"></i></button></div>
   <div id="guide-text"></div>
 </dialog>
 <section id="failure" role="alert" hidden></section>
@@ -79,9 +83,9 @@
   if (location.protocol==='file:'){
     const msg=document.getElementById('failure')
     msg.hidden=false
-    msg.textContent='请双击项目里的「启动实验室.cmd」。Chrome 需要通过本机网页服务读取着色器。'
+    msg.textContent='Run “启动实验室.cmd” or “node server.mjs” in the project folder. Chrome needs a local web server to read the shaders.\n请双击项目里的「启动实验室.cmd」。Chrome 需要通过本机网页服务读取着色器。'
   }
 </script>
-<script type="module" src="./src/app.js"></script>
+<script type="module" src="./src/app.js?v=2"></script>
 </body>
 </html>
